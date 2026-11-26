@@ -6,6 +6,8 @@ Juego de adivinar elementos (animales, personajes, países...) con preguntas de 
 
 ```bash
 swipl main.pl
+# y dentro de Prolog:
+# ?- jugar.
 ```
 
 ## Estructura
@@ -17,3 +19,4 @@ swipl main.pl
 ## Estado
 
 - [x] Etapa 1: base de conocimiento y herencia de propiedades
+- [x] Etapa 2: ciclo de preguntas y filtrado de candidatos
