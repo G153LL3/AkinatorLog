@@ -1,0 +1,19 @@
+# AkinatorLog
+
+Juego de adivinar elementos (animales, personajes, países...) con preguntas de sí/no, hecho en **Prolog** para la asignatura Programación Declarativa.
+
+## Cómo ejecutarlo
+
+```bash
+swipl main.pl
+```
+
+## Estructura
+
+- `main.pl`: punto de entrada.
+- `src/`: reglas y lógica del programa.
+- `data/`: bases de conocimiento (hechos) por categoría.
+
+## Estado
+
+- [x] Etapa 1: base de conocimiento y herencia de propiedades
