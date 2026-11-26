@@ -1,7 +1,8 @@
 
 :- module(filtrado, [
     filtrar/4,            
-    es_pregunta_util/2,   
+    es_pregunta_util/2,
+    puntuacion_pregunta/3,      
     siguiente_pregunta/3  
 ]).
 
@@ -26,10 +27,22 @@ es_pregunta_util(Candidatos, Propiedad) :-
     Con \== Candidatos.  
 
 
+puntuacion_pregunta(Candidatos, Propiedad, Desbalance) :-
+    include(tiene_propiedad(Propiedad), Candidatos, Con),
+    length(Con, CuantosSi),            
+    length(Candidatos, Total),         
+    CuantosNo is Total - CuantosSi,    
+    Desbalance is abs(CuantosSi - CuantosNo).
+
+
 siguiente_pregunta(Candidatos, Preguntadas, Propiedad) :-
     todas_las_propiedades(Todas),
-    once((
-        member(Propiedad, Todas),
-        \+ memberchk(Propiedad, Preguntadas),
-        es_pregunta_util(Candidatos, Propiedad)
-    )).
+    findall(Desbalance-P,
+            (   member(P, Todas),
+                \+ memberchk(P, Preguntadas),
+                es_pregunta_util(Candidatos, P),
+                puntuacion_pregunta(Candidatos, P, Desbalance)
+            ),
+            Pares),
+    Pares \== [],                          
+    keysort(Pares, [_-Propiedad | _]).     

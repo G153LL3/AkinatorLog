@@ -20,3 +20,4 @@ swipl main.pl
 
 - [x] Etapa 1: base de conocimiento y herencia de propiedades
 - [x] Etapa 2: ciclo de preguntas y filtrado de candidatos
+- [x] Etapa 3: selección inteligente de preguntas

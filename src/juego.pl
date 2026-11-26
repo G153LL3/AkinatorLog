@@ -12,21 +12,26 @@ jugar :-
     format("~n=== AkinatorLog ===~n"),
     format("Piensa en un animal. Responde: s (si), n (no) o ns (no se).~n~n"),
     elementos(Todos),                    
-    ciclo(Todos, [], Resultado),
-    mostrar_resultado(Resultado).
+    ciclo(Todos, [], Resultado, Hechas),
+    mostrar_resultado(Resultado),
+    length(Hechas, NumPreguntas),
+    format("Preguntas realizadas: ~d~n", [NumPreguntas]).
 
 
-ciclo([], _Preguntadas, ninguno).
+ciclo([], Preguntadas, ninguno, Preguntadas).
 
-ciclo([Unico], _Preguntadas, adivinado(Unico)).
+ciclo([Unico], Preguntadas, adivinado(Unico), Preguntadas).
 
-ciclo(Candidatos, Preguntadas, Resultado) :-
+ciclo(Candidatos, Preguntadas, Resultado, Final) :-
     Candidatos = [_, _ | _],
     (   siguiente_pregunta(Candidatos, Preguntadas, Propiedad)
     ->  preguntar(Propiedad, Respuesta),
         filtrar(Candidatos, Propiedad, Respuesta, Nuevos),
-        ciclo(Nuevos, [Propiedad | Preguntadas], Resultado)
-    ;   Resultado = indeciso(Candidatos)
+        length(Nuevos, Quedan),
+        format("   -> Quedan ~d candidato(s).~n", [Quedan]),
+        ciclo(Nuevos, [Propiedad | Preguntadas], Resultado, Final)
+    ;   Resultado = indeciso(Candidatos),
+        Final = Preguntadas
     ).
 
 
