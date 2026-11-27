@@ -5,7 +5,8 @@
     elementos/1,           
     propiedad/2,           
     propiedades_de/2,      
-    todas_las_propiedades/1 
+    todas_las_propiedades/1,
+    grupos_directos/1      
 ]).
 
 
@@ -42,4 +43,9 @@ propiedades_de(E, Lista) :-
 
 todas_las_propiedades(Lista) :-
     findall(P, (es_elemento(E), propiedad(E, P)), SinOrdenar),
+    sort(SinOrdenar, Lista).
+
+
+grupos_directos(Lista) :-
+    findall(G, (es_elemento(E), es_un(E, G)), SinOrdenar),
     sort(SinOrdenar, Lista).

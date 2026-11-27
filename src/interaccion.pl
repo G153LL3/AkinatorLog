@@ -1,7 +1,10 @@
 
 :- module(interaccion, [
     preguntar/2,       
-    texto_pregunta/2   
+    texto_pregunta/2,
+    leer_atomo/2,      
+    confirmar/1    
+
 ]).
 
 :- use_module(library(readutil)). 
@@ -54,3 +57,22 @@ texto_pregunta(Propiedad, Texto) :-
 con_espacios(Atomo, Frase) :-
     atomic_list_concat(Partes, '_', Atomo),  
     atomic_list_concat(Partes, ' ', Frase).  
+
+
+leer_atomo(Mensaje, Atomo) :-
+    format("~w", [Mensaje]),
+    flush_output,
+    read_line_to_string(user_input, Linea),
+    Linea \== end_of_file,
+    string_lower(Linea, Minusculas),
+    normalize_space(string(Limpia), Minusculas),
+    split_string(Limpia, " ", "", Partes),   
+    atomic_list_concat(Partes, '_', Atomo).  
+
+
+confirmar(Mensaje) :-
+    format("~w (s/n): ", [Mensaje]),
+    flush_output,
+    leer_respuesta(Respuesta),
+    Respuesta == si.
+

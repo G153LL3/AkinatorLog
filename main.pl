@@ -5,6 +5,10 @@
 
 :- use_module('src/interaccion').
 
+:- use_module('src/aprendizaje').
+
 :- use_module('src/juego').
 
 :- consult('data/animales').
+
+:- initialization(cargar_aprendido).
