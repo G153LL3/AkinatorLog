@@ -3,7 +3,11 @@
     filtrar/4,            
     es_pregunta_util/2,
     puntuacion_pregunta/3,      
-    siguiente_pregunta/3  
+    siguiente_pregunta/3,
+    inicializar_candidatos/2, 
+    aplicar_respuesta/5,   
+    elementos_de/2,        
+    mejores_candidatos/2   
 ]).
 
 :- use_module(herencia).
@@ -46,3 +50,43 @@ siguiente_pregunta(Candidatos, Preguntadas, Propiedad) :-
             Pares),
     Pares \== [],                          
     keysort(Pares, [_-Propiedad | _]).     
+
+
+inicializar_candidatos(Elementos, Candidatos) :-
+    findall(0-E, member(E, Elementos), Candidatos).
+
+
+aplicar_respuesta(Candidatos, Propiedad, Respuesta, Max, Nuevos) :-
+    Respuesta \== no_se,
+    findall(Nueva-E,
+            (   member(Actual-E, Candidatos),
+                penalizar(E, Propiedad, Respuesta, Actual, Nueva),
+                Nueva =< Max            
+            ),
+            Nuevos).
+
+
+penalizar(E, Propiedad, Respuesta, Actual, Nueva) :-
+    (   coincide(E, Propiedad, Respuesta)
+    ->  Nueva = Actual
+    ;   Nueva is Actual + 1
+    ).
+
+
+coincide(E, Propiedad, si) :-
+    propiedad(E, Propiedad).
+coincide(E, Propiedad, no) :-
+    \+ propiedad(E, Propiedad).
+
+
+elementos_de(Candidatos, Elementos) :-
+    pairs_values(Candidatos, Elementos).
+
+
+mejores_candidatos(Candidatos, Mejores) :-
+    pairs_keys(Candidatos, Penalizaciones),
+    min_list(Penalizaciones, Minima),
+    include(tiene_penalizacion(Minima), Candidatos, Mejores).
+
+
+tiene_penalizacion(Pen, Pen-_).

@@ -22,3 +22,4 @@ swipl main.pl
 - [x] Etapa 2: ciclo de preguntas y filtrado de candidatos
 - [x] Etapa 3: selección inteligente de preguntas
 - [x] Etapa 4: aprendizaje y persistencia
+- [x] Etapa 5: tolerancia a errores

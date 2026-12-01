@@ -14,32 +14,59 @@ tolerancia(1).
 jugar :-
     format("~n=== AkinatorLog ===~n"),
     format("Piensa en un animal. Responde: s (si), n (no) o ns (no se).~n~n"),
-    elementos(Todos),                      
-    ciclo(Todos, [], Resultado, Hechas),   
+    elementos(Todos),
+    inicializar_candidatos(Todos, Candidatos),  
+    tolerancia(Max),
+    ciclo(Candidatos, [], Max, Resultado, Hechas),
     length(Hechas, NumPreguntas),
     concluir(Resultado),
     format("~nPreguntas realizadas: ~d~n", [NumPreguntas]).
 
 
-ciclo([], Preguntadas, ninguno, Preguntadas).
+ciclo([], Preguntadas, _Max, ninguno, Preguntadas).
 
-ciclo([Unico], Preguntadas, adivinado(Unico), Preguntadas).
+ciclo([Pen-Elemento], Preguntadas, _Max, adivinado(Elemento, Pen), Preguntadas).
 
-ciclo(Candidatos, Preguntadas, Resultado, Final) :-
+ciclo(Candidatos, Preguntadas, Max, Resultado, Final) :-
     Candidatos = [_, _ | _],
-    (   siguiente_pregunta(Candidatos, Preguntadas, Propiedad)
+    elementos_de(Candidatos, Elementos),
+    (   siguiente_pregunta(Elementos, Preguntadas, Propiedad)
     ->  preguntar(Propiedad, Respuesta),
-        filtrar(Candidatos, Propiedad, Respuesta, Nuevos),
-        length(Nuevos, Quedan),
-        format("   -> Quedan ~d candidato(s).~n", [Quedan]),
-        ciclo(Nuevos, [Propiedad | Preguntadas], Resultado, Final)
-    ;   Resultado = indeciso(Candidatos),
+        aplicar_respuesta(Candidatos, Propiedad, Respuesta, Max, Nuevos),
+        informar_estado(Nuevos),
+        ciclo(Nuevos, [Propiedad | Preguntadas], Max, Resultado, Final)
+    ;   
+        mejores_candidatos(Candidatos, Mejores),
+        resolver_empate(Mejores, Resultado),
         Final = Preguntadas
     ).
 
 
-concluir(adivinado(Elemento)) :-
+resolver_empate([Pen-Elemento], adivinado(Elemento, Pen)).
+resolver_empate(Mejores, indeciso(Elementos)) :-
+    Mejores = [_, _ | _],
+    elementos_de(Mejores, Elementos).
+
+
+informar_estado(Candidatos) :-
+    length(Candidatos, Quedan),
+    include(con_penalizacion, Candidatos, ConErrores),
+    length(ConErrores, NumErrores),
+    format("   -> Quedan ~d candidato(s) (~d con alguna respuesta que no encaja).~n",
+           [Quedan, NumErrores]).
+
+
+con_penalizacion(Pen-_) :-
+    Pen > 0.
+
+
+concluir(adivinado(Elemento, Penalizacion)) :-
     format("~nCreo que es: ~w~n", [Elemento]),
+    (   Penalizacion > 0
+    ->  format("(Ojo: ~d respuesta(s) tuya(s) no encajaban con ~w; lo he tolerado.)~n",
+               [Penalizacion, Elemento])
+    ;   true
+    ),
     (   confirmar("¿Acerte?")
     ->  format("Genial! Una mas para mi.~n")
     ;   format("Vaya, me equivoque. Voy a aprender de esto.~n"),
