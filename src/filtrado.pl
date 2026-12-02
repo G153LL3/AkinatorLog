@@ -56,6 +56,7 @@ inicializar_candidatos(Elementos, Candidatos) :-
     findall(0-E, member(E, Elementos), Candidatos).
 
 
+aplicar_respuesta(Candidatos, _Propiedad, no_se, _Max, Candidatos).
 aplicar_respuesta(Candidatos, Propiedad, Respuesta, Max, Nuevos) :-
     Respuesta \== no_se,
     findall(Nueva-E,
