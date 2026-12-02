@@ -7,38 +7,44 @@
 :- use_module(filtrado).
 :- use_module(interaccion).
 :- use_module(aprendizaje).
+:- use_module(explicacion).
+:- use_module(estadisticas).
+:- use_module(library(pairs)). 
+
 
 tolerancia(1).
 
 
 jugar :-
-    format("~n=== AkinatorLog ===~n"),
-    format("Piensa en un animal. Responde: s (si), n (no) o ns (no se).~n~n"),
+    format("~nPiensa en un animal. Responde: s (si), n (no) o ns (no se).~n~n"),
     elementos(Todos),
-    inicializar_candidatos(Todos, Candidatos),  
+    inicializar_candidatos(Todos, Candidatos),   
     tolerancia(Max),
-    ciclo(Candidatos, [], Max, Resultado, Hechas),
-    length(Hechas, NumPreguntas),
-    concluir(Resultado),
+    ciclo(Candidatos, [], Max, Resultado, Historial),
+    length(Historial, NumPreguntas),
+    concluir(Resultado, Historial, Desenlace),
+    registrar_partida(adivinador, Desenlace, NumPreguntas),
     format("~nPreguntas realizadas: ~d~n", [NumPreguntas]).
 
 
-ciclo([], Preguntadas, _Max, ninguno, Preguntadas).
+ciclo([], Historial, _Max, ninguno, Historial).
 
-ciclo([Pen-Elemento], Preguntadas, _Max, adivinado(Elemento, Pen), Preguntadas).
+ciclo([Pen-Elemento], Historial, _Max, adivinado(Elemento, Pen), Historial).
 
-ciclo(Candidatos, Preguntadas, Max, Resultado, Final) :-
+ciclo(Candidatos, Historial, Max, Resultado, HistorialFinal) :-
     Candidatos = [_, _ | _],
     elementos_de(Candidatos, Elementos),
+    pairs_keys(Historial, Preguntadas),          
     (   siguiente_pregunta(Elementos, Preguntadas, Propiedad)
     ->  preguntar(Propiedad, Respuesta),
         aplicar_respuesta(Candidatos, Propiedad, Respuesta, Max, Nuevos),
         informar_estado(Nuevos),
-        ciclo(Nuevos, [Propiedad | Preguntadas], Max, Resultado, Final)
+        ciclo(Nuevos, [Propiedad-Respuesta | Historial], Max,
+              Resultado, HistorialFinal)
     ;   
         mejores_candidatos(Candidatos, Mejores),
         resolver_empate(Mejores, Resultado),
-        Final = Preguntadas
+        HistorialFinal = Historial
     ).
 
 
@@ -60,22 +66,28 @@ con_penalizacion(Pen-_) :-
     Pen > 0.
 
 
-concluir(adivinado(Elemento, Penalizacion)) :-
+concluir(adivinado(Elemento, Penalizacion), Historial, Desenlace) :-
     format("~nCreo que es: ~w~n", [Elemento]),
     (   Penalizacion > 0
     ->  format("(Ojo: ~d respuesta(s) tuya(s) no encajaban con ~w; lo he tolerado.)~n",
                [Penalizacion, Elemento])
     ;   true
     ),
+    (   confirmar("¿Quieres ver mi razonamiento?")
+    ->  explicar_conclusion(Elemento, Historial)
+    ;   true
+    ),
     (   confirmar("¿Acerte?")
-    ->  format("Genial! Una mas para mi.~n")
+    ->  format("Genial! Una mas para mi.~n"),
+        Desenlace = ganada
     ;   format("Vaya, me equivoque. Voy a aprender de esto.~n"),
-        aprender
+        aprender,
+        Desenlace = perdida
     ).
-concluir(ninguno) :-
+concluir(ninguno, _Historial, perdida) :-
     format("~nNo conozco ningun animal que encaje con tus respuestas.~n"),
     aprender.
-concluir(indeciso(Candidatos)) :-
+concluir(indeciso(Candidatos), _Historial, perdida) :-
     format("~nNo puedo distinguir entre: ~w~n", [Candidatos]),
     format("Ayudame a diferenciarlos.~n"),
     aprender.

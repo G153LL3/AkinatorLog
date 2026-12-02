@@ -7,6 +7,7 @@
 ]).
 
 :- use_module(herencia).
+:- use_module(persistencia).
 
 archivo_aprendido('data/aprendido_animales.pl').
 
@@ -42,32 +43,13 @@ es_distinguible(Elemento) :-
 
 guardar_hecho(Hecho) :-
     archivo_aprendido(Archivo),
-    setup_call_cleanup(
-        open(Archivo, append, Flujo),
-        format(Flujo, "~q.~n", [Hecho]),
-        close(Flujo)
-    ).
+    anexar_termino(Archivo, Hecho).
 
 
 cargar_aprendido :-
     archivo_aprendido(Archivo),
-    (   exists_file(Archivo)
-    ->  setup_call_cleanup(
-            open(Archivo, read, Flujo),
-            leer_hechos(Flujo),
-            close(Flujo)
-        )
-    ;   true                          
-    ).
-
-
-leer_hechos(Flujo) :-
-    read_term(Flujo, Termino, []),
-    (   Termino == end_of_file
-    ->  true
-    ;   registrar(Termino),
-        leer_hechos(Flujo)
-    ).
+    leer_terminos(Archivo, Terminos),
+    forall(member(Termino, Terminos), registrar(Termino)).
 
 
 registrar(Termino) :-

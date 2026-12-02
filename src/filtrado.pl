@@ -7,12 +7,14 @@
     inicializar_candidatos/2, 
     aplicar_respuesta/5,   
     elementos_de/2,        
-    mejores_candidatos/2   
+    mejores_candidatos/2,
+    coincide/3
 ]).
 
 :- use_module(herencia).
 :- use_module(library(apply)).
 :- use_module(library(lists)).
+:- use_module(library(pairs)).
 
 tiene_propiedad(P, E) :-
     propiedad(E, P).
