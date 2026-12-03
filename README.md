@@ -24,3 +24,4 @@ swipl main.pl
 - [x] Etapa 4: aprendizaje y persistencia
 - [x] Etapa 5: tolerancia a errores
 - [x] Etapa 6: estadísticas, explicación del razonamiento y modo inverso
+- [x] Etapa 7: múltiples categorías (animales, frutas, países, películas)

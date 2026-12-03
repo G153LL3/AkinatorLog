@@ -16,9 +16,10 @@ tolerancia(1).
 
 
 jugar :-
-    format("~nPiensa en un animal. Responde: s (si), n (no) o ns (no se).~n~n"),
+    frase_actual(Frase),
+    format("~nPiensa en ~w. Responde: s (si), n (no) o ns (no se).~n~n", [Frase]),
     elementos(Todos),
-    inicializar_candidatos(Todos, Candidatos),   
+    inicializar_candidatos(Todos, Candidatos),  
     tolerancia(Max),
     ciclo(Candidatos, [], Max, Resultado, Historial),
     length(Historial, NumPreguntas),
@@ -85,7 +86,7 @@ concluir(adivinado(Elemento, Penalizacion), Historial, Desenlace) :-
         Desenlace = perdida
     ).
 concluir(ninguno, _Historial, perdida) :-
-    format("~nNo conozco ningun animal que encaje con tus respuestas.~n"),
+    format("~nNo conozco nada que encaje con tus respuestas.~n"),
     aprender.
 concluir(indeciso(Candidatos), _Historial, perdida) :-
     format("~nNo puedo distinguir entre: ~w~n", [Candidatos]),
@@ -94,11 +95,13 @@ concluir(indeciso(Candidatos), _Historial, perdida) :-
 
 
 aprender :-
-    leer_atomo("En que animal pensabas? (sin tildes): ", Nombre),
+    raiz(Raiz),
+    format(atom(Pregunta), "En que ~w pensabas? (sin tildes): ", [Raiz]),
+    leer_atomo(Pregunta, Nombre),
     (   Nombre == ''
     ->  format("No escribiste nada; no aprendo nada esta vez.~n")
     ;   es_un(_, Nombre)                    
-    ->  format("~w es un grupo, no un animal concreto. Intenta otra vez.~n", [Nombre]),
+    ->  format("~w es un grupo, no un elemento concreto. Intenta otra vez.~n", [Nombre]),
         aprender
     ;   es_elemento(Nombre)
     ->  format("Ya conocia ~w, pero me faltaba informacion sobre el.~n", [Nombre]),

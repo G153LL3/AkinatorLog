@@ -7,6 +7,8 @@
 
 :- use_module('src/persistencia').
 
+:- use_module('src/categorias').
+
 :- use_module('src/aprendizaje').
 
 :- use_module('src/estadisticas').
@@ -19,7 +21,6 @@
 
 :- use_module('src/menu').
 
-:- consult('data/animales').
 
-:- initialization(cargar_aprendido).
+:- initialization(cargar_categoria(animales)).
 :- initialization(cargar_estadisticas).

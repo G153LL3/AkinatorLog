@@ -15,12 +15,13 @@ max_fallos(3).
 
 jugar_inverso :-
     elementos(Elementos),
-    random_member(Secreto, Elementos),          
+    random_member(Secreto, Elementos),        
     max_fallos(MaxFallos),
-    format("~nHe pensado en un animal. Adivinalo!~n"),
-    format("- Pregunta por una caracteristica (ej: vuela, tiene pico)~n"),
-    format("  o por un grupo (ej: mamifero, ave).~n"),
-    format("- Escribe el nombre de un animal para intentar adivinar~n"),
+    frase_actual(Frase),
+    format("~nHe pensado en ~w. Adivinalo!~n", [Frase]),
+    format("- Pregunta por una caracteristica o por un grupo~n"),
+    format("  (escribe 'lista' para ver cuales hay).~n"),
+    format("- Escribe el nombre del elemento para intentar adivinar~n"),
     format("  (maximo ~d fallos).~n", [MaxFallos]),
     format("- Escribe 'lista' para ver las opciones o 'rendirme'.~n~n"),
     ronda(Secreto, 0, 0, MaxFallos, Desenlace, Preguntas),
@@ -41,7 +42,7 @@ clasificar(Entrada, Secreto, Accion) :-
     ->  Accion = lista
     ;   Entrada == rendirme
     ->  Accion = rendirse
-    ;   es_elemento(Entrada)                      
+    ;   es_elemento(Entrada)                       
     ->  (   Entrada == Secreto
         ->  Accion = acierto
         ;   Accion = fallo
@@ -53,7 +54,6 @@ clasificar(Entrada, Secreto, Accion) :-
         )
     ;   Accion = desconocida
     ).
-
 
 interpretar_consulta(Entrada, Propiedad) :-
     todas_las_propiedades(Todas),

@@ -11,14 +11,15 @@
 :- use_module(library(pairs)).
 
 
-:- dynamic partida/3.
+:- dynamic partida/4.
 
 
 archivo_estadisticas('data/aprendido_estadisticas.pl').
 
 
 registrar_partida(Modo, Desenlace, NumPreguntas) :-
-    Hecho = partida(Modo, Desenlace, NumPreguntas),
+    categoria_activa(Categoria),
+    Hecho = partida(Categoria, Modo, Desenlace, NumPreguntas),
     assertz(Hecho),
     archivo_estadisticas(Archivo),
     anexar_termino(Archivo, Hecho).
@@ -31,20 +32,28 @@ cargar_estadisticas :-
 
 
 registrar_leida(Termino) :-
-    (   Termino = partida(_, _, _)
+    (   Termino = partida(_, _, _, _)
     ->  assertz(Termino)
+    ;   Termino = partida(Modo, Desenlace, N)
+    ->  assertz(partida(animales, Modo, Desenlace, N))
     ;   true
     ).
 
 
 mostrar_estadisticas :-
     format("~n=== Estadisticas ===~n"),
-    mostrar_modo(adivinador, "Yo adivino tu animal (ganada = yo acerte)"),
-    mostrar_modo(inverso,    "Tu adivinas el mio (ganada = tu acertaste)").
+    forall(categoria(Id, Nombre, _, _, _),
+           mostrar_categoria(Id, Nombre)).
 
 
-mostrar_modo(Modo, Titulo) :-
-    resumen(Modo, Total, Ganadas, Perdidas, Media),
+mostrar_categoria(Id, Nombre) :-
+    format("~n[~w]~n", [Nombre]),
+    mostrar_modo(Id, adivinador, "Yo adivino (ganada = yo acerte)"),
+    mostrar_modo(Id, inverso,    "Tu adivinas (ganada = tu acertaste)").
+
+
+mostrar_modo(Categoria, Modo, Titulo) :-
+    resumen(Categoria, Modo, Total, Ganadas, Perdidas, Media),
     format("~w~n", [Titulo]),
     (   Total =:= 0
     ->  format("  Aun no hay partidas.~n")
@@ -54,8 +63,8 @@ mostrar_modo(Modo, Titulo) :-
     ).
 
 
-resumen(Modo, Total, Ganadas, Perdidas, Media) :-
-    findall(Desenlace-N, partida(Modo, Desenlace, N), Pares),
+resumen(Categoria, Modo, Total, Ganadas, Perdidas, Media) :-
+    findall(Desenlace-N, partida(Categoria, Modo, Desenlace, N), Pares),
     length(Pares, Total),
     include(es_ganada, Pares, ListaGanadas),
     length(ListaGanadas, Ganadas),

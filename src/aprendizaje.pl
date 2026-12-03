@@ -2,14 +2,12 @@
 :- module(aprendizaje, [
     agregar_elemento/2,  
     agregar_propiedad/2,  
-    es_distinguible/1,    
-    cargar_aprendido/0    
+    es_distinguible/1 
 ]).
 
 :- use_module(herencia).
 :- use_module(persistencia).
-
-archivo_aprendido('data/aprendido_animales.pl').
+:- use_module(categorias).    
 
 
 agregar_hecho(Hecho) :-
@@ -22,9 +20,10 @@ agregar_hecho(Hecho) :-
 
 agregar_elemento(Nombre, Grupo) :-
     agregar_hecho(es_un(Nombre, Grupo)),
-    (   Grupo \== animal,
+    raiz(Raiz),
+    (   Grupo \== Raiz,
         \+ user:es_un(Grupo, _)       
-    ->  agregar_hecho(es_un(Grupo, animal))
+    ->  agregar_hecho(es_un(Grupo, Raiz))
     ;   true
     ).
 
@@ -44,19 +43,3 @@ es_distinguible(Elemento) :-
 guardar_hecho(Hecho) :-
     archivo_aprendido(Archivo),
     anexar_termino(Archivo, Hecho).
-
-
-cargar_aprendido :-
-    archivo_aprendido(Archivo),
-    leer_terminos(Archivo, Terminos),
-    forall(member(Termino, Terminos), registrar(Termino)).
-
-
-registrar(Termino) :-
-    (   hecho_valido(Termino)
-    ->  assertz(user:Termino)
-    ;   true
-    ).
-
-hecho_valido(es_un(_, _)).
-hecho_valido(tiene(_, _)).
