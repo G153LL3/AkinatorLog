@@ -1,0 +1,7 @@
+# Archivos temporales de editores y sistema
+*~
+*.swp
+.DS_Store
+
+# Conocimiento aprendido en partidas (se genera al jugar)
+data/aprendido_*.pl
